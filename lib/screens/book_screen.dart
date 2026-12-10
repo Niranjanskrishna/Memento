@@ -1,8 +1,8 @@
 
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
-
+import 'package:material_ui/material_ui.dart';
+import '../widgets/lesson_card.dart';
+import '../models/lesson.dart';
+import '../services/storage_service.dart';
 import 'add_lesson_screen.dart';
 
 class BookScreen extends StatefulWidget {
@@ -20,7 +20,9 @@ class BookScreen extends StatefulWidget {
 }
 
 class _BookScreenState extends State<BookScreen> {
-  final List<Map<String, String>> lessons = [];
+  List<Lesson> lessons = [];
+
+  final StorageService storageService = StorageService();
 
   @override
   void initState() {
@@ -31,33 +33,21 @@ class _BookScreenState extends State<BookScreen> {
   String get storageKey => 'lessons_${widget.title}';
 
   Future<void> loadLessons() async {
-    final prefs = await SharedPreferences.getInstance();
+  final loadedLessons =
+      await storageService.loadLessons(widget.title);
 
-    final savedLessons = prefs.getString(storageKey);
+  setState(() {
+    lessons = loadedLessons;
+  });
+}
 
-    if (savedLessons != null) {
-      final List<dynamic> decodedLessons =
-          jsonDecode(savedLessons);
+Future<void> saveLessons() async {
+  await storageService.saveLessons(
+    widget.title,
+    lessons,
+  );
+}
 
-      setState(() {
-        lessons.clear();
-
-        lessons.addAll(
-          decodedLessons.map(
-            (item) => Map<String, String>.from(item),
-          ),
-        );
-      });
-    }
-  }
-
-  Future<void> saveLessons() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    final encodedLessons = jsonEncode(lessons);
-
-    await prefs.setString(storageKey, encodedLessons);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,38 +109,9 @@ class _BookScreenState extends State<BookScreen> {
                       itemBuilder: (context, index) {
                         final lesson = lessons[index];
 
-                        return Card(
-                          color: const Color(0xFFF1EEE5),
-                          margin: const EdgeInsets.only(
-                            bottom: 12,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  lesson['lesson']!,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    color: Color(0xFF30352E),
-                                  ),
-                                ),
-
-                                if (lesson['page']!.isNotEmpty) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Page ${lesson['page']}',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF77776F),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
+                        return LessonCard(
+                          lesson: lesson.lesson,
+                          page: lesson.page,
                         );
                       },
                     ),
@@ -172,7 +133,12 @@ class _BookScreenState extends State<BookScreen> {
 
                 if (result != null) {
                   setState(() {
-                    lessons.add(result);
+                    lessons.add(
+                      Lesson(
+                        lesson: result['lesson'] ?? '',
+                        page: result['page'] ?? '',
+                      ),
+                    );
                   });
 
                   await saveLessons();
