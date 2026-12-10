@@ -1,23 +1,36 @@
 
 import 'package:material_ui/material_ui.dart';
+import '../models/lesson.dart';
 class AddLessonScreen extends StatefulWidget {
   final String bookTitle;
+  final Lesson? existingLesson;
 
   const AddLessonScreen({
-    super.key,
-    required this.bookTitle,
-  });
+  super.key,
+  required this.bookTitle,
+  this.existingLesson,
+});
 
   @override
   State<AddLessonScreen> createState() => _AddLessonScreenState();
 }
 
 class _AddLessonScreenState extends State<AddLessonScreen> {
-  final TextEditingController lessonController =
-      TextEditingController();
+  late final TextEditingController lessonController;
+  late final TextEditingController pageController;
 
-  final TextEditingController pageController =
-      TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+
+    lessonController = TextEditingController(
+      text: widget.existingLesson?.lesson ?? '',
+    );
+
+    pageController = TextEditingController(
+      text: widget.existingLesson?.page ?? '',
+    );
+  }
 
   @override
   void dispose() {
@@ -32,7 +45,9 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
       backgroundColor: const Color(0xFFFAF8F3),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFAF8F3),
-        title: const Text('Add Lesson'),
+        title: Text(
+          widget.existingLesson == null ? 'Add Lesson' : 'Edit Lesson',
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -118,7 +133,9 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                     'page': page,
                   });
                 },
-                child: const Text('Save Lesson'),
+                child: Text(
+                  widget.existingLesson == null ? 'Save Lesson' : 'Update Lesson',
+                ),
               ),
             ],
           ),

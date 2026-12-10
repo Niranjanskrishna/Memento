@@ -112,6 +112,57 @@ Future<void> saveLessons() async {
                         return LessonCard(
                           lesson: lesson.lesson,
                           page: lesson.page,
+                          onEdit: () async {
+                            final result = await Navigator.push<Map<String, String>>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AddLessonScreen(
+                                  bookTitle: widget.title,
+                                  existingLesson: lesson,
+                                ),
+                              ),
+                            );
+
+                            if (result != null) {
+                              setState(() {
+                                lessons[index] = Lesson(
+                                  lesson: result['lesson'] ?? '',
+                                  page: result['page'] ?? '',
+                                );
+                              });
+
+                              await saveLessons();
+                            }
+                          },
+                          onDelete: () async {
+                          final shouldDelete = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Delete Lesson?'),
+                              content: const Text(
+                                'Are you sure you want to delete this lesson?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: const Text('Delete'),
+                                ),
+                              ],
+                            ),
+                          );
+
+                          if (shouldDelete == true) {
+                            setState(() {
+                              lessons.removeAt(index);
+                            });
+
+                            await saveLessons();
+                          }
+                        },
                         );
                       },
                     ),

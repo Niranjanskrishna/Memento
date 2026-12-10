@@ -4,12 +4,16 @@ import 'package:material_ui/material_ui.dart';
 class LessonCard extends StatelessWidget {
   final String lesson;
   final String page;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   const LessonCard({
-    super.key,
-    required this.lesson,
-    required this.page,
-  });
+  super.key,
+  required this.lesson,
+  required this.page,
+  required this.onEdit,
+  required this.onDelete,
+});
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +25,29 @@ class LessonCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              lesson,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Color(0xFF30352E),
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    lesson,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Color(0xFF30352E),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: 'Edit lesson',
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Delete lesson',
+                ),
+              ],
             ),
 
             if (page.isNotEmpty) ...[
