@@ -1,16 +1,54 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-
+import '../models/book.dart';
 import '../models/lesson.dart';
 
 class StorageService {
 
-  Future<List<Lesson>> loadLessons(String bookTitle) async {
+  Future<void> saveBooks(List<Book> books) async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final String encodedBooks = jsonEncode(
+    books.map((book) {
+      return {
+        'id': book.id,
+        'title': book.title,
+        'author': book.author,
+        'coverImagePath': book.coverImagePath,
+      };
+    }).toList(),
+  );
+
+  await prefs.setString('books', encodedBooks);
+}
+
+Future<List<Book>> loadBooks() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final String? savedBooks = prefs.getString('books');
+
+  if (savedBooks == null) {
+    return [];
+  }
+
+  final List decodedData = jsonDecode(savedBooks);
+
+  return decodedData.map((item) {
+    return Book(
+      id: item['id'],
+      title: item['title'],
+      author: item['author'],
+      coverImagePath: item['coverImagePath'],
+    );
+  }).toList();
+}
+
+  Future<List<Lesson>> loadLessons(String bookId) async {
     final prefs = await SharedPreferences.getInstance();
 
     final String? savedLessons =
-        prefs.getString('lessons_$bookTitle');
+        prefs.getString('lessons_$bookId');
 
     if (savedLessons == null) {
       return [];
@@ -28,7 +66,7 @@ class StorageService {
   }
 
   Future<void> saveLessons(
-    String bookTitle,
+    String bookId,
     List<Lesson> lessons,
   ) async {
     final prefs = await SharedPreferences.getInstance();
@@ -44,7 +82,7 @@ class StorageService {
     );
 
     await prefs.setString(
-      'lessons_$bookTitle',
+      'lessons_$bookId',
       encodedLessons,
     );
   }
