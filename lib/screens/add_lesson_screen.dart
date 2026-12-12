@@ -5,10 +5,12 @@ import '../models/lesson.dart';
 class AddLessonScreen extends StatefulWidget {
   final String bookTitle;
   final Lesson? existingLesson;
+  final String bookId;
 
   const AddLessonScreen({
     super.key,
     required this.bookTitle,
+    required this.bookId,
     this.existingLesson,
   });
 

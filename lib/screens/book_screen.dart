@@ -5,20 +5,20 @@ import '../models/lesson.dart';
 import '../services/storage_service.dart';
 import 'add_lesson_screen.dart';
 import 'reader_screen.dart';
+import '../models/book.dart';
 
 class BookScreen extends StatefulWidget {
-  final String title;
-  final String author;
+  final Book book;
 
-  const BookScreen({
+    const BookScreen({
     super.key,
-    required this.title,
-    required this.author,
+    required this.book,
   });
 
   @override
   State<BookScreen> createState() => _BookScreenState();
 }
+
 
 class _BookScreenState extends State<BookScreen> {
   List<Lesson> lessons = [];
@@ -31,11 +31,11 @@ class _BookScreenState extends State<BookScreen> {
     loadLessons();
   }
 
-  String get storageKey => 'lessons_${widget.title}';
+  String get storageKey => 'lessons_${widget.book.id}';
 
   Future<void> loadLessons() async {
   final loadedLessons =
-      await storageService.loadLessons(widget.title);
+      await storageService.loadLessons(widget.book.id);
 
   setState(() {
     lessons = loadedLessons;
@@ -44,7 +44,7 @@ class _BookScreenState extends State<BookScreen> {
 
 Future<void> saveLessons() async {
   await storageService.saveLessons(
-    widget.title,
+    widget.book.id,
     lessons,
   );
 }
@@ -64,7 +64,7 @@ Future<void> saveLessons() async {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.title,
+              widget.book.title,
               style: const TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -75,7 +75,7 @@ Future<void> saveLessons() async {
             const SizedBox(height: 8),
 
             Text(
-              widget.author,
+              widget.book.author,
               style: const TextStyle(
                 fontSize: 16,
                 color: Color(0xFF77776F),
@@ -128,28 +128,29 @@ Future<void> saveLessons() async {
                             );
                           },
                           onEdit: () async {
-                            final result = await Navigator.push<Map<String, dynamic>>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => AddLessonScreen(
-                                  bookTitle: widget.title,
-                                  existingLesson: lesson,
-                                ),
-                              ),
-                            );
+  final result = await Navigator.push<Map<String, dynamic>>(
+    context,
+    MaterialPageRoute(
+      builder: (context) => AddLessonScreen(
+        bookId: widget.book.id,
+        bookTitle: widget.book.title,
+        existingLesson: lesson,
+      ),
+    ),
+  );
 
-                            if (result != null) {
-                              setState(() {
-                                lessons[index] = Lesson(
-                                  heading: result['heading'] as String?,
-                                  lesson: result['lesson'] ?? '',
-                                  page: result['page'] ?? '',
-                                );
-                              });
+  if (result != null) {
+    setState(() {
+      lessons[index] = Lesson(
+        heading: result['heading'] as String?,
+        lesson: result['lesson'] ?? '',
+        page: result['page'] ?? '',
+      );
+    });
 
-                              await saveLessons();
-                            }
-                          },
+    await saveLessons();
+  }
+},
                           onDelete: () async {
                           final shouldDelete = await showDialog<bool>(
                             context: context,
@@ -187,33 +188,34 @@ Future<void> saveLessons() async {
             const SizedBox(height: 24),
 
             ElevatedButton(
-              onPressed: () async {
-                final result =
-                    await Navigator.push<Map<String, dynamic>>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => AddLessonScreen(
-                      bookTitle: widget.title,
-                    ),
-                  ),
-                );
-
-                if (result != null) {
-                  setState(() {
-                    lessons.add(
-                      Lesson(
-                        heading: result['heading'] as String?,
-                        lesson: result['lesson'] ?? '',
-                        page: result['page'] ?? '',
+                  onPressed: () async {
+                    final result =
+                        await Navigator.push<Map<String, dynamic>>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddLessonScreen(
+                          bookId: widget.book.id,
+                          bookTitle: widget.book.title,
+                        ),
                       ),
                     );
-                  });
 
-                  await saveLessons();
-                }
-              },
-              child: const Text('Add Lesson'),
-            ),
+                    if (result != null) {
+                      setState(() {
+                        lessons.add(
+                          Lesson(
+                            heading: result['heading'] as String?,
+                            lesson: result['lesson'] ?? '',
+                            page: result['page'] ?? '',
+                          ),
+                        );
+                      });
+
+                      await saveLessons();
+                    }
+                   },
+                  child: const Text('Add Lesson'),
+                ),
           ],
         ),
       ),

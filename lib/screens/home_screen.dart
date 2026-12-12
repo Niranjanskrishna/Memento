@@ -1,11 +1,34 @@
-
 import 'package:material_ui/material_ui.dart';
+import '../models/book.dart';
+import '../services/storage_service.dart';
 import 'book_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  // Homepage heading
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+
+    List<Book> books = [];
+
+  final StorageService storageService = StorageService();
+    @override
+  void initState() {
+    super.initState();
+    loadBooks();
+  }
+
+  Future<void> loadBooks() async {
+    final loadedBooks = await storageService.loadBooks();
+
+    setState(() {
+      books = loadedBooks;
+    });
+  }
+    // Homepage heading
   Widget buildHeader() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,43 +153,29 @@ class HomeScreen extends StatelessWidget {
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
                   childAspectRatio: 0.72,
-                  children: [
-                    buildBookCard(
-                      'Atomic Habits',
-                      'James Clear',
-                      '12 lessons',
-                      const Color(0xFF899A83),
-                      () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BookScreen(
-                              title: 'Atomic Habits',
-                              author: 'James Clear',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                  children: List.generate(
+                    books.length,
+                    (index) {
+                      final book = books[index];
 
-                    buildBookCard(
-                      'The Alchemist',
-                      'Paulo Coelho',
-                      '8 lessons',
-                      const Color(0xFFC49B72),
-                      () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const BookScreen(
-                              title: 'The Alchemist',
-                              author: 'Paulo Coelho',
+                      return buildBookCard(
+                        book.title,
+                        book.author,
+                        '0 lessons',
+                        const Color(0xFF899A83),
+                        () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BookScreen(
+                                book: book,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
