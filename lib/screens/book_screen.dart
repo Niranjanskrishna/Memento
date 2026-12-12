@@ -4,6 +4,7 @@ import '../widgets/lesson_card.dart';
 import '../models/lesson.dart';
 import '../services/storage_service.dart';
 import 'add_lesson_screen.dart';
+import 'reader_screen.dart';
 
 class BookScreen extends StatefulWidget {
   final String title;
@@ -47,6 +48,7 @@ Future<void> saveLessons() async {
     lessons,
   );
 }
+
 
 
   @override
@@ -111,9 +113,22 @@ Future<void> saveLessons() async {
 
                         return LessonCard(
                           lesson: lesson.lesson,
+                          heading: lesson.heading,
                           page: lesson.page,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ReaderScreen(
+                                  heading: lesson.heading ?? '',
+                                  lesson: lesson.lesson,
+                                  page: lesson.page,
+                                ),
+                              ),
+                            );
+                          },
                           onEdit: () async {
-                            final result = await Navigator.push<Map<String, String>>(
+                            final result = await Navigator.push<Map<String, dynamic>>(
                               context,
                               MaterialPageRoute(
                                 builder: (context) => AddLessonScreen(
@@ -126,6 +141,7 @@ Future<void> saveLessons() async {
                             if (result != null) {
                               setState(() {
                                 lessons[index] = Lesson(
+                                  heading: result['heading'] as String?,
                                   lesson: result['lesson'] ?? '',
                                   page: result['page'] ?? '',
                                 );
@@ -173,7 +189,7 @@ Future<void> saveLessons() async {
             ElevatedButton(
               onPressed: () async {
                 final result =
-                    await Navigator.push<Map<String, String>>(
+                    await Navigator.push<Map<String, dynamic>>(
                   context,
                   MaterialPageRoute(
                     builder: (context) => AddLessonScreen(
@@ -186,6 +202,7 @@ Future<void> saveLessons() async {
                   setState(() {
                     lessons.add(
                       Lesson(
+                        heading: result['heading'] as String?,
                         lesson: result['lesson'] ?? '',
                         page: result['page'] ?? '',
                       ),

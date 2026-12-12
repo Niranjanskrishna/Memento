@@ -1,27 +1,33 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../models/lesson.dart';
+
 class AddLessonScreen extends StatefulWidget {
   final String bookTitle;
   final Lesson? existingLesson;
 
   const AddLessonScreen({
-  super.key,
-  required this.bookTitle,
-  this.existingLesson,
-});
+    super.key,
+    required this.bookTitle,
+    this.existingLesson,
+  });
 
   @override
   State<AddLessonScreen> createState() => _AddLessonScreenState();
 }
 
 class _AddLessonScreenState extends State<AddLessonScreen> {
+  late final TextEditingController headingController;
   late final TextEditingController lessonController;
   late final TextEditingController pageController;
 
   @override
   void initState() {
     super.initState();
+
+    headingController = TextEditingController(
+      text: widget.existingLesson?.heading ?? '',
+    );
 
     lessonController = TextEditingController(
       text: widget.existingLesson?.lesson ?? '',
@@ -34,6 +40,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
 
   @override
   void dispose() {
+    headingController.dispose();
     lessonController.dispose();
     pageController.dispose();
     super.dispose();
@@ -62,6 +69,30 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                   color: Color(0xFF77776F),
                 ),
               ),
+              const SizedBox(height: 24),
+
+              const Text(
+                'Heading (Optional)',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF30352E),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              TextField(
+                controller: headingController,
+                decoration: InputDecoration(
+                  hintText: 'Give your lesson a title...',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 24),
 
               const Text(
@@ -116,6 +147,7 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
 
               ElevatedButton(
                 onPressed: () {
+                  final heading = headingController.text.trim();
                   final lesson = lessonController.text.trim();
                   final page = pageController.text.trim();
 
@@ -129,12 +161,15 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                   }
 
                   Navigator.pop(context, {
+                    'heading': heading.isEmpty ? null : heading,
                     'lesson': lesson,
                     'page': page,
                   });
                 },
                 child: Text(
-                  widget.existingLesson == null ? 'Save Lesson' : 'Update Lesson',
+                  widget.existingLesson == null
+                      ? 'Save Lesson'
+                      : 'Update Lesson',
                 ),
               ),
             ],
