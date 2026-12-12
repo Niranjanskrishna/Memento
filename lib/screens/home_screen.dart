@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/book.dart';
 import '../services/storage_service.dart';
 import 'book_screen.dart';
+import 'add_book_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -43,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         SizedBox(height: 6),
         Text(
-          'Your collection of remembered wisdom.',
+          'Words Worth Remembering',
           style: TextStyle(
             fontSize: 14,
             color: Color(0xFF77776F),
@@ -143,40 +144,89 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const SizedBox(height: 20),
 
-              buildHeader(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: buildHeader()),
+                  IconButton(
+                    onPressed: () async {
+                      final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddBookScreen(),
+                        ),
+                      );
+
+                      if (result == true) {
+                        loadBooks();
+                      }
+                    },
+                    icon: const Icon(Icons.add),
+                    tooltip: 'Add Book',
+                  ),
+                ],
+              ),
 
               const SizedBox(height: 28),
 
               Expanded(
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  childAspectRatio: 0.72,
-                  children: List.generate(
-                    books.length,
-                    (index) {
-                      final book = books[index];
-
-                      return buildBookCard(
-                        book.title,
-                        book.author,
-                        '0 lessons',
-                        const Color(0xFF899A83),
-                        () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => BookScreen(
-                                book: book,
+                child: books.isEmpty
+                    ? const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.menu_book_rounded,
+                              size: 64,
+                              color: Color(0xFF899A83),
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              'Your library is empty',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF30352E),
                               ),
                             ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Add your first book to get started.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF77776F),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : GridView.count(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        childAspectRatio: 0.72,
+                        children: List.generate(
+                          books.length,
+                          (index) {
+                            final book = books[index];
+
+                            return buildBookCard(
+                              book.title,
+                              book.author,
+                              '0 lessons',
+                              const Color(0xFF899A83),
+                              () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BookScreen(book: book),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
               ),
             ],
           ),
