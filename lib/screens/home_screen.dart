@@ -42,6 +42,38 @@ class _HomeScreenState extends State<HomeScreen> {
     lessonCounts = counts;
   });
 }
+
+Future<void> deleteBook(Book book) async {
+  final shouldDelete = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Delete Book?'),
+      content: Text(
+        'Are you sure you want to delete "${book.title}" and all its lessons?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text(
+            'Delete',
+            style: TextStyle(color: Colors.red),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  if (shouldDelete == true) {
+    await storageService.deleteBook(book.id);
+    await loadBooks();
+  }
+}
+
+
     // Homepage heading
   Widget buildHeader() {
     return const Column(
@@ -68,13 +100,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // Reusable book card
-  Widget buildBookCard(
-    String title,
-    String author,
-    String lessons,
-    Color coverColor,
-    VoidCallback onTap,
-  ) {
+Widget buildBookCard(
+  String title,
+  String author,
+  String lessons,
+  Color coverColor,
+  VoidCallback onTap,
+  VoidCallback onDelete,
+) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
@@ -95,12 +128,44 @@ class _HomeScreenState extends State<HomeScreen> {
                     top: Radius.circular(16),
                   ),
                 ),
-                child: const Center(
-                  child: Icon(
-                    Icons.menu_book_rounded,
-                    size: 48,
-                    color: Colors.white,
-                  ),
+                child: Stack(
+                  children: [
+                    const Center(
+                      child: Icon(
+                        Icons.menu_book_rounded,
+                        size: 48,
+                        color: Colors.white,
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: PopupMenuButton<String>(
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: Colors.white,
+                        ),
+                        onSelected: (value) {
+                          if (value == 'delete') {
+                            onDelete();
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: Row(
+                              children: [
+                                Icon(Icons.delete_outline, color: Colors.red),
+                                SizedBox(width: 8),
+                                Text('Delete Book'),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -229,17 +294,20 @@ class _HomeScreenState extends State<HomeScreen> {
                               '${lessonCounts[book.id] ?? 0} lessons',
                               const Color(0xFF899A83),
 
-                                () async {
-                                    await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => BookScreen(book: book),
-                                      ),
-                                    );
+                              () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => BookScreen(book: book),
+                                  ),
+                                );
 
-                                    await loadBooks();
-                                  },
-                              
+                                await loadBooks();
+                              },
+
+                              () {
+                                deleteBook(book);
+                              },
                             );
                           },
                         ),

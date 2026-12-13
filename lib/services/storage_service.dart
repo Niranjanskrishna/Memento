@@ -81,9 +81,25 @@ Future<List<Book>> loadBooks() async {
       }).toList(),
     );
 
-    await prefs.setString(
+       await prefs.setString(
       'lessons_$bookId',
       encodedLessons,
     );
+  }
+
+  Future<void> deleteBook(String bookId) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // Delete the book's lessons.
+    await prefs.remove('lessons_$bookId');
+
+    // Load all saved books.
+    final books = await loadBooks();
+
+    // Remove the selected book.
+    books.removeWhere((book) => book.id == bookId);
+
+    // Save the updated book list.
+    await saveBooks(books);
   }
 }
