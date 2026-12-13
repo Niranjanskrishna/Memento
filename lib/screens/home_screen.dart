@@ -14,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
 
     List<Book> books = [];
+    Map<String, int> lessonCounts = {};
 
   final StorageService storageService = StorageService();
     @override
@@ -23,12 +24,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> loadBooks() async {
-    final loadedBooks = await storageService.loadBooks();
+  final loadedBooks = await storageService.loadBooks();
 
-    setState(() {
-      books = loadedBooks;
-    });
+  Map<String, int> counts = {};
+
+  for (final book in loadedBooks) {
+    final loadedLessons =
+        await storageService.loadLessons(book.id);
+
+    counts[book.id] = loadedLessons.length;
   }
+
+  if (!mounted) return;
+
+  setState(() {
+    books = loadedBooks;
+    lessonCounts = counts;
+  });
+}
     // Homepage heading
   Widget buildHeader() {
     return const Column(
@@ -213,16 +226,20 @@ class _HomeScreenState extends State<HomeScreen> {
                             return buildBookCard(
                               book.title,
                               book.author,
-                              '0 lessons',
+                              '${lessonCounts[book.id] ?? 0} lessons',
                               const Color(0xFF899A83),
-                              () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => BookScreen(book: book),
-                                  ),
-                                );
-                              },
+
+                                () async {
+                                    await Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => BookScreen(book: book),
+                                      ),
+                                    );
+
+                                    await loadBooks();
+                                  },
+                              
                             );
                           },
                         ),
