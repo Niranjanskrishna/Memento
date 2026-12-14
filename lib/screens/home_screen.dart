@@ -106,6 +106,7 @@ Widget buildBookCard(
   String lessons,
   Color coverColor,
   VoidCallback onTap,
+  VoidCallback onEdit,
   VoidCallback onDelete,
 ) {
     return InkWell(
@@ -147,11 +148,24 @@ Widget buildBookCard(
                           color: Colors.white,
                         ),
                         onSelected: (value) {
-                          if (value == 'delete') {
+                          if (value == 'edit') {
+                            onEdit();
+                          } else if (value == 'delete') {
                             onDelete();
                           }
                         },
                         itemBuilder: (context) => [
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                Icon(Icons.edit_outlined),
+                                SizedBox(width: 8),
+                                Text('Edit Book'),
+                              ],
+                            ),
+                          ),
+
                           const PopupMenuItem(
                             value: 'delete',
                             child: Row(
@@ -294,6 +308,7 @@ Widget buildBookCard(
                               '${lessonCounts[book.id] ?? 0} lessons',
                               const Color(0xFF899A83),
 
+                              // Open Book
                               () async {
                                 await Navigator.push(
                                   context,
@@ -305,6 +320,23 @@ Widget buildBookCard(
                                 await loadBooks();
                               },
 
+                              // Edit Book
+                              () async {
+                                final result = await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => AddBookScreen(
+                                      existingBook: book,
+                                    ),
+                                  ),
+                                );
+
+                                if (result == true) {
+                                  await loadBooks();
+                                }
+                              },
+
+                              // Delete Book
                               () {
                                 deleteBook(book);
                               },
