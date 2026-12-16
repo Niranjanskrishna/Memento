@@ -18,6 +18,13 @@ class _HomeScreenState extends State<HomeScreen> {
     List<Book> books = [];
     Map<String, int> lessonCounts = {};
 
+    final TextEditingController searchController =
+    TextEditingController();
+
+String searchQuery = '';
+
+bool showSearchField = false;
+
   final StorageService storageService = StorageService();
     @override
   void initState() {
@@ -73,6 +80,24 @@ Future<void> deleteBook(Book book) async {
     await storageService.deleteBook(book.id);
     await loadBooks();
   }
+}
+
+@override
+void dispose() {
+  searchController.dispose();
+  super.dispose();
+}
+
+List<Book> get filteredBooks {
+  if (searchQuery.trim().isEmpty) {
+    return books;
+  }
+
+  return books.where((book) {
+    return book.title
+        .toLowerCase()
+        .contains(searchQuery.trim().toLowerCase());
+  }).toList();
 }
 
 
@@ -253,6 +278,20 @@ Widget buildBookCard(
                 children: [
                   Expanded(child: buildHeader()),
                   IconButton(
+                    onPressed: () {
+                      setState(() {
+                        showSearchField = !showSearchField;
+
+                        if (!showSearchField) {
+                          searchController.clear();
+                          searchQuery = '';
+                        }
+                      });
+                    },
+                    icon: const Icon(Icons.search),
+                    tooltip: 'Search Books',
+                  ),
+                  IconButton(
                     onPressed: () async {
                       final result = await Navigator.push(
                         context,
@@ -272,6 +311,28 @@ Widget buildBookCard(
               ),
 
               const SizedBox(height: 28),
+
+              if (showSearchField) ...[
+                const SizedBox(height: 20),
+
+                TextField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search books...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+              ],
 
               Expanded(
                 child: books.isEmpty
@@ -304,15 +365,45 @@ Widget buildBookCard(
                           ],
                         ),
                       )
-                    : GridView.count(
+                    : filteredBooks.isEmpty
+                        ? const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 50,
+                                  color: Color(0xFF899A83),
+                                ),
+                                SizedBox(height: 12),
+                                Text(
+                                  'No books found',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF30352E),
+                                  ),
+                                ),
+                                SizedBox(height: 6),
+                                Text(
+                                  'Try searching with a different title.',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Color(0xFF77776F),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : GridView.count(
                         crossAxisCount: 2,
                         crossAxisSpacing: 16,
                         mainAxisSpacing: 16,
                         childAspectRatio: 0.72,
                         children: List.generate(
-                          books.length,
-                          (index) {
-                            final book = books[index];
+                        filteredBooks.length,
+                        (index) {
+                          final book = filteredBooks[index];
 
                             return buildBookCard(
                               book.title,
