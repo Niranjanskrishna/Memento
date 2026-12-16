@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import '../models/book.dart';
 import '../services/storage_service.dart';
 import 'book_screen.dart';
 import 'add_book_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -104,6 +106,7 @@ Widget buildBookCard(
   String title,
   String author,
   String lessons,
+  String? coverImagePath,
   Color coverColor,
   VoidCallback onTap,
   VoidCallback onEdit,
@@ -131,6 +134,15 @@ Widget buildBookCard(
                 ),
                 child: Stack(
                   children: [
+                    if (coverImagePath != null &&
+                      File(coverImagePath).existsSync())
+                    Positioned.fill(
+                      child: Image.file(
+                        File(coverImagePath),
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  else
                     const Center(
                       child: Icon(
                         Icons.menu_book_rounded,
@@ -306,6 +318,7 @@ Widget buildBookCard(
                               book.title,
                               book.author,
                               '${lessonCounts[book.id] ?? 0} lessons',
+                               book.coverImagePath,
                               const Color(0xFF899A83),
 
                               // Open Book

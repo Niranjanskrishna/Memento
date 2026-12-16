@@ -2,6 +2,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/book.dart';
 import '../services/storage_service.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class AddBookScreen extends StatefulWidget {
   final Book? existingBook;
@@ -16,6 +18,22 @@ class AddBookScreen extends StatefulWidget {
 }
 
 class _AddBookScreenState extends State<AddBookScreen> {
+
+  final ImagePicker imagePicker = ImagePicker();
+
+File? selectedCover;
+
+Future<void> pickCoverImage() async {
+  final XFile? image = await imagePicker.pickImage(
+    source: ImageSource.gallery,
+  );
+
+  if (image == null) return;
+
+  setState(() {
+    selectedCover = File(image.path);
+  });
+}
   final StorageService storageService = StorageService();
 
   final TextEditingController titleController =
@@ -53,6 +71,16 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
     final books = await storageService.loadBooks();
 
+    String? coverImagePath =
+    widget.existingBook?.coverImagePath;
+
+if (selectedCover != null) {
+  coverImagePath =
+      await storageService.saveBookCover(
+    XFile(selectedCover!.path),
+  );
+}
+
     if (isEditing) {
       final existingBook = widget.existingBook!;
 
@@ -75,14 +103,15 @@ class _AddBookScreenState extends State<AddBookScreen> {
         id: existingBook.id,
         title: title,
         author: author,
-        coverImagePath: existingBook.coverImagePath,
+        coverImagePath: coverImagePath,
       );
     } else {
-      final newBook = Book(
-        id: 'book_${DateTime.now().microsecondsSinceEpoch}',
-        title: title,
-        author: author,
-      );
+        final newBook = Book(
+          id: 'book_${DateTime.now().microsecondsSinceEpoch}',
+          title: title,
+          author: author,
+          coverImagePath: coverImagePath,
+        );
 
       books.add(newBook);
     }
@@ -109,11 +138,57 @@ class _AddBookScreenState extends State<AddBookScreen> {
           isEditing ? 'Edit Book' : 'Add New Book',
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
+      body: SingleChildScrollView(
+  child: Padding(
+    padding: const EdgeInsets.all(24),
+    child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+  child: Column(
+    children: [
+      Container(
+        width: 130,
+        height: 170,
+        decoration: BoxDecoration(
+          color: const Color(0xFFE8E0D5),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        clipBehavior: Clip.antiAlias,
+child: selectedCover != null
+    ? Image.file(
+        selectedCover!,
+        fit: BoxFit.cover,
+        width: 130,
+        height: 170,
+      )
+    : (widget.existingBook?.coverImagePath != null &&
+            File(widget.existingBook!.coverImagePath!).existsSync())
+        ? Image.file(
+            File(widget.existingBook!.coverImagePath!),
+            fit: BoxFit.cover,
+            width: 130,
+            height: 170,
+          )
+        : const Icon(
+            Icons.menu_book,
+            size: 55,
+            color: Color(0xFF8B674B),
+          ),
+      ),
+
+      const SizedBox(height: 10),
+
+      TextButton.icon(
+        onPressed: pickCoverImage,
+        icon: const Icon(Icons.photo_library_outlined),
+        label: const Text('Choose Book Cover'),
+      ),
+    ],
+  ),
+),
+
+const SizedBox(height: 24),
             TextField(
               controller: titleController,
               decoration: const InputDecoration(
@@ -146,8 +221,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
               ),
             ),
           ],
-        ),
+               ),
       ),
+    ),
     );
   }
 }

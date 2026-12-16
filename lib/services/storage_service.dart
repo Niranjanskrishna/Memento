@@ -3,8 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/book.dart';
 import '../models/lesson.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:image_picker/image_picker.dart';
 
 class StorageService {
+  Future<String> saveBookCover(XFile image) async {
+  final directory = await getApplicationDocumentsDirectory();
+
+  final fileName =
+      'cover_${DateTime.now().microsecondsSinceEpoch}.jpg';
+
+  final savedImage = await File(image.path).copy(
+    '${directory.path}/$fileName',
+  );
+
+  return savedImage.path;
+}
 
   Future<void> saveBooks(List<Book> books) async {
   final prefs = await SharedPreferences.getInstance();
