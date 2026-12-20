@@ -24,6 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
 String searchQuery = '';
 
 bool showSearchField = false;
+String selectedSort = 'recent';
 
   final StorageService storageService = StorageService();
     @override
@@ -88,12 +89,35 @@ void dispose() {
   super.dispose();
 }
 
-List<Book> get filteredBooks {
-  if (searchQuery.trim().isEmpty) {
-    return books;
+List<Book> get sortedBooks {
+  final sorted = List<Book>.from(books);
+
+  if (selectedSort == 'recent') {
+    sorted.sort((a, b) {
+      final timeA =
+          int.tryParse(a.id.replaceFirst('book_', '')) ?? 0;
+      final timeB =
+          int.tryParse(b.id.replaceFirst('book_', '')) ?? 0;
+
+      return timeB.compareTo(timeA);
+    });
+  } else if (selectedSort == 'az') {
+    sorted.sort(
+      (a, b) => a.title.toLowerCase().compareTo(
+            b.title.toLowerCase(),
+          ),
+    );
   }
 
-  return books.where((book) {
+  return sorted;
+}
+
+List<Book> get filteredBooks {
+  if (searchQuery.trim().isEmpty) {
+    return sortedBooks;
+  }
+
+  return sortedBooks.where((book) {
     return book.title
         .toLowerCase()
         .contains(searchQuery.trim().toLowerCase());
@@ -273,42 +297,90 @@ Widget buildBookCard(
             children: [
               const SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: buildHeader()),
-                  IconButton(
-                    onPressed: () {
-                      setState(() {
-                        showSearchField = !showSearchField;
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: buildHeader()),
 
-                        if (!showSearchField) {
-                          searchController.clear();
-                          searchQuery = '';
-                        }
-                      });
-                    },
-                    icon: const Icon(Icons.search),
-                    tooltip: 'Search Books',
-                  ),
-                  IconButton(
-                    onPressed: () async {
-                      final result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AddBookScreen(),
-                        ),
-                      );
+                // Search Books
+                IconButton(
+                  onPressed: () {
+                    setState(() {
+                      showSearchField = !showSearchField;
 
-                      if (result == true) {
-                        loadBooks();
+                      if (!showSearchField) {
+                        searchController.clear();
+                        searchQuery = '';
                       }
-                    },
-                    icon: const Icon(Icons.add),
-                    tooltip: 'Add Book',
-                  ),
-                ],
-              ),
+                    });
+                  },
+                  icon: const Icon(Icons.search),
+                  tooltip: 'Search Books',
+                ),
+
+                // Sort Books
+                IconButton(
+                  onPressed: () {
+                    showMenu<String>(
+                      context: context,
+                      position: const RelativeRect.fromLTRB(100, 80, 50, 0),
+                      items: [
+                        PopupMenuItem(
+                          value: 'recent',
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Text('Recently Added'),
+                              ),
+                              if (selectedSort == 'recent')
+                                const Icon(Icons.check, size: 18),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'az',
+                          child: Row(
+                            children: [
+                              const Expanded(
+                                child: Text('Alphabetical (A–Z)'),
+                              ),
+                              if (selectedSort == 'az')
+                                const Icon(Icons.check, size: 18),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ).then((value) {
+                      if (value != null) {
+                        setState(() {
+                          selectedSort = value;
+                        });
+                      }
+                    });
+                  },
+                  icon: const Icon(Icons.sort),
+                  tooltip: 'Sort Books',
+                ),
+
+                // Add Book
+                IconButton(
+                  onPressed: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddBookScreen(),
+                      ),
+                    );
+
+                    if (result == true) {
+                      loadBooks();
+                    }
+                  },
+                  icon: const Icon(Icons.add),
+                  tooltip: 'Add Book',
+                ),
+              ],
+            ),
 
               const SizedBox(height: 28),
 
@@ -334,6 +406,7 @@ Widget buildBookCard(
                 const SizedBox(height: 20),
               ],
 
+              
               Expanded(
                 child: books.isEmpty
                     ? const Center(
