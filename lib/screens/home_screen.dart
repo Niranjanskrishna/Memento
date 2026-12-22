@@ -4,6 +4,7 @@ import '../models/book.dart';
 import '../services/storage_service.dart';
 import 'book_screen.dart';
 import 'add_book_screen.dart';
+import 'settings_screen.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -107,7 +108,7 @@ List<Book> get sortedBooks {
             b.title.toLowerCase(),
           ),
     );
-  }
+  } 
 
   return sorted;
 }
@@ -288,8 +289,19 @@ Widget buildBookCard(
 
   @override
   Widget build(BuildContext context) {
+
+    void openSettings() {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const SettingsScreen(),
+    ),
+  );
+}
     return Scaffold(
-      body: SafeArea(
+      body: Stack(
+  children: [
+    SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -525,7 +537,23 @@ Widget buildBookCard(
             ],
           ),
         ),
+            ),
+    
+
+    Positioned(
+      right: 24,
+      bottom: 24,
+      child: FloatingActionButton.small(
+        heroTag: 'settings_button',
+        onPressed: openSettings,
+        backgroundColor: const Color(0xFFE8EDE5),
+        foregroundColor: const Color(0xFF788B72),
+        elevation: 2,
+        child: const Icon(Icons.settings_outlined),
       ),
+    ),
+   ],
+),
     );
   }
 }
