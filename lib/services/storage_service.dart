@@ -6,6 +6,7 @@ import '../models/lesson.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:image_picker/image_picker.dart';
+import '../models/settings.dart';
 
 class StorageService {
   Future<String> saveBookCover(XFile image) async {
@@ -117,4 +118,55 @@ Future<List<Book>> loadBooks() async {
     // Save the updated book list.
     await saveBooks(books);
   }
+
+  Future<void> saveDailyWisdomSettings(
+  DailyWisdomSettings settings,
+) async {
+  final prefs = await SharedPreferences.getInstance();
+
+  await prefs.setBool(
+    'daily_notifications_enabled',
+    settings.notificationsEnabled,
+  );
+
+  await prefs.setInt(
+    'notification_hour',
+    settings.notificationHour,
+  );
+
+  await prefs.setInt(
+    'notification_minute',
+    settings.notificationMinute,
+  );
+
+  await prefs.setString(
+    'lesson_selection_preference',
+    settings.lessonSelectionPreference,
+  );
+
+  await prefs.setStringList(
+    'selected_book_ids',
+    settings.selectedBookIds,
+  );
+}
+Future<DailyWisdomSettings> loadDailyWisdomSettings() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  return DailyWisdomSettings(
+    notificationsEnabled:
+        prefs.getBool('daily_notifications_enabled') ?? false,
+
+    notificationHour:
+        prefs.getInt('notification_hour') ?? 8,
+
+    notificationMinute:
+        prefs.getInt('notification_minute') ?? 0,
+
+    lessonSelectionPreference:
+        prefs.getString('lesson_selection_preference') ?? 'all',
+
+    selectedBookIds:
+        prefs.getStringList('selected_book_ids') ?? [],
+  );
+}
 }

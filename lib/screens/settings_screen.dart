@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../models/book.dart';
 import '../services/storage_service.dart';
+import '../models/settings.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -26,9 +27,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final Set<String> selectedBookIds = {};
 
   @override
+@override
 void initState() {
   super.initState();
   loadBooks();
+  loadSettings();
 }
 
 Future<void> loadBooks() async {
@@ -39,6 +42,38 @@ Future<void> loadBooks() async {
   setState(() {
     books = loadedBooks;
   });
+}
+Future<void> loadSettings() async {
+  final settings = await storageService.loadDailyWisdomSettings();
+
+  if (!mounted) return;
+
+  setState(() {
+    dailyNotificationsEnabled = settings.notificationsEnabled;
+
+    preferredTime = TimeOfDay(
+      hour: settings.notificationHour,
+      minute: settings.notificationMinute,
+    );
+
+    lessonSelectionPreference = settings.lessonSelectionPreference;
+
+    selectedBookIds
+      ..clear()
+      ..addAll(settings.selectedBookIds);
+  });
+}
+
+Future<void> saveSettings() async {
+  final settings = DailyWisdomSettings(
+    notificationsEnabled: dailyNotificationsEnabled,
+    notificationHour: preferredTime.hour,
+    notificationMinute: preferredTime.minute,
+    lessonSelectionPreference: lessonSelectionPreference,
+    selectedBookIds: selectedBookIds.toList(),
+  );
+
+  await storageService.saveDailyWisdomSettings(settings);
 }
 
 Widget buildSelectedBooksSection() {
@@ -76,14 +111,16 @@ Widget buildSelectedBooksSection() {
           ),
         ),
         value: selectedBookIds.contains(book.id),
-        onChanged: (isSelected) {
-          setState(() {
-            if (isSelected == true) {
-              selectedBookIds.add(book.id);
+        onChanged: (value) async {
+        setState(() {
+            if (value == true) {
+            selectedBookIds.add(book.id);
             } else {
-              selectedBookIds.remove(book.id);
+            selectedBookIds.remove(book.id);
             }
-          });
+        });
+
+        await saveSettings();
         },
       );
     }).toList(),
@@ -96,10 +133,12 @@ Widget buildSelectedBooksSection() {
     );
 
     if (selectedTime != null) {
-      setState(() {
-        preferredTime = selectedTime;
-      });
-    }
+  setState(() {
+    preferredTime = selectedTime;
+  });
+
+  await saveSettings();
+}
   }
 
 Widget buildFutureSettingsCard({
@@ -239,11 +278,13 @@ Widget buildFutureSettingsCard({
                         Switch(
                           value: dailyNotificationsEnabled,
                           activeThumbColor: const Color(0xFF788B72),
-                          onChanged: (value) {
-                            setState(() {
-                              dailyNotificationsEnabled = value;
-                            });
-                          },
+                          onChanged: (value) async {
+  setState(() {
+    dailyNotificationsEnabled = value;
+  });
+
+  await saveSettings();
+},
                         ),
                       ],
                     ),
@@ -321,13 +362,15 @@ Widget buildFutureSettingsCard({
 
                     RadioGroup<String>(
                     groupValue: lessonSelectionPreference,
-                    onChanged: (value) {
+                        onChanged: (value) async {
                         if (value != null) {
-                        setState(() {
+                            setState(() {
                             lessonSelectionPreference = value;
-                        });
+                            });
+
+                            await saveSettings();
                         }
-                    },
+                        },
                     child: Column(
                         children: [
                         RadioListTile<String>(
