@@ -1,13 +1,16 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'screens/home_screen.dart';
+import 'services/notification_service.dart';
 
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
+  final notificationService = NotificationService();
+  await notificationService.initialize();
+
   runApp(const MementoApp());
 }
-
-
-
 
 class MementoApp extends StatelessWidget {
   const MementoApp({super.key});
@@ -28,8 +31,3 @@ class MementoApp extends StatelessWidget {
     );
   }
 }
-
-
-
-
-

@@ -76,6 +76,8 @@ Future<void> saveSettings() async {
   await storageService.saveDailyWisdomSettings(settings);
 }
 
+
+
 Widget buildSelectedBooksSection() {
   if (books.isEmpty) {
     return const Padding(
@@ -393,6 +395,7 @@ Widget buildFutureSettingsCard({
     padding: const EdgeInsets.only(left: 12, top: 8),
     child: buildSelectedBooksSection(),
   ),
+
                         ],
                     ),
                     ),
