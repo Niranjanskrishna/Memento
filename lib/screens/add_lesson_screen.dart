@@ -162,11 +162,12 @@ class _AddLessonScreenState extends State<AddLessonScreen> {
                     return;
                   }
 
-                  Navigator.pop(context, {
-                    'heading': heading.isEmpty ? null : heading,
-                    'lesson': lesson,
-                    'page': page,
-                  });
+Navigator.pop(context, {
+  'id': widget.existingLesson?.id ?? generateLessonId(),
+  'heading': heading.isEmpty ? null : heading,
+  'lesson': lesson,
+  'page': page,
+});
                 },
                 child: Text(
                   widget.existingLesson == null

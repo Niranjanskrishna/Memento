@@ -60,48 +60,54 @@ Future<List<Book>> loadBooks() async {
   }).toList();
 }
 
-  Future<List<Lesson>> loadLessons(String bookId) async {
-    final prefs = await SharedPreferences.getInstance();
+  
+Future<List<Lesson>> loadLessons(String bookId) async {
+  final prefs = await SharedPreferences.getInstance();
 
-    final String? savedLessons =
-        prefs.getString('lessons_$bookId');
+  final String? savedLessons =
+      prefs.getString('lessons_$bookId');
 
-    if (savedLessons == null) {
-      return [];
-    }
-
-    final List decodedData = jsonDecode(savedLessons);
-
-    return decodedData.map((item) {
-      return Lesson(
-        lesson: item['lesson'] ?? '',
-        page: item['page'] ?? '',
-        heading: item['heading'],
-      );
-    }).toList();
+  if (savedLessons == null) {
+    return [];
   }
 
-  Future<void> saveLessons(
-    String bookId,
-    List<Lesson> lessons,
-  ) async {
-    final prefs = await SharedPreferences.getInstance();
+  final List decodedData = jsonDecode(savedLessons);
 
-    final String encodedLessons = jsonEncode(
-      lessons.map((lesson) {
-        return {
-          'lesson': lesson.lesson,
-          'page': lesson.page,
-          'heading': lesson.heading,
-        };
-      }).toList(),
-    );
+  return decodedData.map((item) {
+  return Lesson(
+    id: item['id'] as String? ?? generateLessonId(),
+    lesson: item['lesson'] ?? '',
+    page: item['page'] ?? '',
+    heading: item['heading'],
+  );
+}).toList();
 
-       await prefs.setString(
-      'lessons_$bookId',
-      encodedLessons,
-    );
-  }
+}
+
+  
+Future<void> saveLessons(
+  String bookId,
+  List<Lesson> lessons,
+) async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final String encodedLessons = jsonEncode(
+    lessons.map((lesson) {
+      return {
+        'id': lesson.id,
+        'lesson': lesson.lesson,
+        'page': lesson.page,
+        'heading': lesson.heading,
+      };
+    }).toList(),
+  );
+
+  await prefs.setString(
+    'lessons_$bookId',
+    encodedLessons,
+  );
+}
+
 
   Future<void> deleteBook(String bookId) async {
     final prefs = await SharedPreferences.getInstance();

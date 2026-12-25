@@ -141,11 +141,12 @@ Future<void> saveLessons() async {
 
   if (result != null) {
     setState(() {
-      lessons[index] = Lesson(
-        heading: result['heading'] as String?,
-        lesson: result['lesson'] ?? '',
-        page: result['page'] ?? '',
-      );
+lessons[index] = Lesson(
+  id: result['id'] as String,
+  heading: result['heading'] as String?,
+  lesson: result['lesson'] ?? '',
+  page: result['page'] ?? '',
+);
     });
 
     await saveLessons();
@@ -202,13 +203,14 @@ Future<void> saveLessons() async {
 
                     if (result != null) {
                       setState(() {
-                        lessons.add(
-                          Lesson(
-                            heading: result['heading'] as String?,
-                            lesson: result['lesson'] ?? '',
-                            page: result['page'] ?? '',
-                          ),
-                        );
+lessons.add(
+  Lesson(
+    id: result['id'] as String,
+    heading: result['heading'] as String?,
+    lesson: result['lesson'] ?? '',
+    page: result['page'] ?? '',
+  ),
+);
                       });
 
                       await saveLessons();
